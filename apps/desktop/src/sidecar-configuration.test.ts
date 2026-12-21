@@ -10,6 +10,7 @@ interface TauriConfiguration {
 }
 
 interface TauriCapability {
+  windows: string[];
   permissions: Array<
     | string
     | {
@@ -36,6 +37,14 @@ it("keeps the Tauri identifier, sidecar, and capability aligned", () => {
   );
 
   expect(tauriConfig.identifier).toBe("app.nekobato.bunkobank");
+  expect(capability.windows).toEqual(["main"]);
+  expect(capability.permissions).toEqual(
+    expect.arrayContaining([
+      "core:webview:allow-create-webview-window",
+      "core:window:allow-show",
+      "core:window:allow-set-focus"
+    ])
+  );
   expect(tauriConfig.bundle.externalBin).toEqual(["binaries/bunkobank-server"]);
   expect(
     createBunkobankServerLaunchAgent({ serverCommand: "/bin/bunkobank-server" })
