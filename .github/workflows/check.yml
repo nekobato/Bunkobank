@@ -2,7 +2,7 @@ name: Workspace checks
 
 on:
   pull_request:
-    paths:
+    paths: &workspace-paths
       - ".github/workflows/check.yml"
       - ".node-version"
       - "apps/**"
@@ -13,6 +13,9 @@ on:
       - "eslint.config.mjs"
       - "tsconfig.base.json"
       - "vitest.config.ts"
+  push:
+    branches: [master]
+    paths: *workspace-paths
 
 permissions:
   contents: read
