@@ -8,8 +8,9 @@ import {
 
 const route = useRoute("/books/[bookId]/read");
 const bookId = computed(() => String(route.params.bookId));
-const { selectedLibraryId } = useLibraries();
-const { getBook, updateBookProgress } = useBookApi();
+const { selectedLibraryId, selectedLibrary } = useLibraries();
+const { getBook, getLibrary, updateBookProgress } = useBookApi();
+const access = useReaderAccess(selectedLibrary, getLibrary);
 const { data, error, pending, refresh } = await useAsyncData(
   `book-${bookId.value}`,
   () =>
@@ -157,7 +158,11 @@ onBeforeUnmount(() => {
 
 <template>
   <ClientOnly>
-    <div v-if="pending" class="status" role="status">
+    <div
+      v-if="pending || (access === 'checking' && !error)"
+      class="status"
+      role="status"
+    >
       <LoadingIndicator class="spinner" />
       <span>書籍を読み込んでいます。</span>
     </div>
@@ -185,6 +190,14 @@ onBeforeUnmount(() => {
         <NuxtLink to="/">ライブラリへ戻る</NuxtLink>
       </span>
     </ElAlert>
+    <div v-else-if="access !== 'open'" class="status" role="status">
+      <span>{{
+        access === "locked"
+          ? "ライブラリはロックされています。"
+          : "ロック状態を確認できませんでした。"
+      }}</span>
+      <NuxtLink to="/setup">設定を開く</NuxtLink>
+    </div>
     <template v-else-if="data">
       <ReaderView :book="data" @page-change="handlePageChange" />
       <ElAlert

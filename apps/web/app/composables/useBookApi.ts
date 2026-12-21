@@ -63,6 +63,15 @@ export const useBookApi = () => {
   const listLibraries = () =>
     $fetch<LibraryListResponse>(`${apiBase}/libraries`, requestOptions);
 
+  /** Always check the server's current lock state before displaying pages. */
+  const getLibrary = (libraryId: string) =>
+    $fetch<LibraryResponse>(createLibraryApiPath(apiBase, libraryId), {
+      ...requestOptions,
+      cache: "no-store",
+      retry: 0,
+      timeout: 4000
+    });
+
   /** Registers one named library and its server-side directory. */
   const createLibrary = (body: LibraryCreateRequest) =>
     $fetch<LibraryResponse>(`${apiBase}/libraries`, {
@@ -500,6 +509,7 @@ export const useBookApi = () => {
     getBook,
     getCollection,
     getJob,
+    getLibrary,
     getLibraryPreference,
     getNetworkSettings,
     getPageImageUrl,

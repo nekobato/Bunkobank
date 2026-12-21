@@ -193,7 +193,7 @@ export const createEncryptedSourceResponse = async (
     etag: `"bec1-${container.info.assetId}-${container.info.generation}"`,
     contentType:
       container.manifest.mimeType ?? getBookSourceContentType(originalName),
-    cacheControl: "private, no-cache",
+    cacheControl: "private, no-store",
     dispositionFileName: originalName,
     iterate: (range) => container.iterateRange(range),
     close: () => container.close()

@@ -311,6 +311,7 @@ const lockEncryptedLibrary = async (
 
   try {
     await lockLibrary(library.id);
+    notifyLibraryLock(library.id);
     await refreshLibraries();
     messageType.value = "success";
     message.value = "ライブラリをロックしました。";

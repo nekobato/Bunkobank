@@ -1371,6 +1371,19 @@ export const createApp = (options: AppOptions = {}) => {
             ).catch(() => null)
           : await readPageImage(source, c.req.raw.signal);
 
+      // The library can be locked while a page is being rendered.
+      if (
+        source.library.kind === "encrypted" &&
+        !encryptedKeyring.isUnlocked(source.library.id)
+      ) {
+        return c.json(
+          createApiError(
+            "LIBRARY_LOCKED",
+            "Unlock this library before reading."
+          ),
+          423
+        );
+      }
       if (!image) {
         return c.json(createApiError("NOT_FOUND", "Page not found."), 404);
       }
@@ -1378,7 +1391,10 @@ export const createApp = (options: AppOptions = {}) => {
       return createBufferResponse({
         request: c.req.raw,
         data: image,
-        cacheControl: "private, max-age=60",
+        cacheControl:
+          source.library.kind === "encrypted"
+            ? "private, no-store"
+            : "private, max-age=60",
         contentType:
           source.page.mimeType ??
           getImageContentType(source.page.entryPath ?? source.page.relativePath)
@@ -1387,13 +1403,18 @@ export const createApp = (options: AppOptions = {}) => {
   );
 
   app.get("/api/libraries/:libraryId/books/:bookId/thumbnail", async (c) => {
-    const thumbnail = await withDatabase((database) =>
-      findBookThumbnail(
-        database,
-        c.req.param("libraryId"),
-        c.req.param("bookId")
-      )
-    );
+    const libraryId = c.req.param("libraryId");
+    const { thumbnail, encrypted } = await withDatabase((database) => ({
+      thumbnail: findBookThumbnail(database, libraryId, c.req.param("bookId")),
+      encrypted: findLibrary(database, libraryId)?.kind === "encrypted"
+    }));
+
+    if (encrypted && !encryptedKeyring.isUnlocked(libraryId)) {
+      return c.json(
+        createApiError("LIBRARY_LOCKED", "Unlock this library before reading."),
+        423
+      );
+    }
 
     if (!thumbnail) {
       return c.json(createApiError("NOT_FOUND", "Thumbnail not found."), 404);
@@ -1402,7 +1423,9 @@ export const createApp = (options: AppOptions = {}) => {
     try {
       return new Response(await readFile(thumbnail.path), {
         headers: {
-          "Cache-Control": "private, max-age=300",
+          "Cache-Control": encrypted
+            ? "private, no-store"
+            : "private, max-age=300",
           "Content-Type": "image/webp"
         }
       });
