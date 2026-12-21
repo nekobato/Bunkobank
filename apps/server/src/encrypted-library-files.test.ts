@@ -14,6 +14,7 @@ import {
 
 import { createEncryptedLibraryKeyring } from "./encrypted-library-keyring.js";
 import {
+  createEncryptedSourceResponse,
   importEncryptedBook,
   withDecryptedSource
 } from "./encrypted-library-files.js";
@@ -70,6 +71,19 @@ it("keeps the original and persists only a BEC1 asset while remaining readable",
       async (decryptedPath) => {
         expect(await readFile(decryptedPath)).toEqual(source);
       }
+    );
+    const response = await createEncryptedSourceResponse({
+      request: new Request("http://localhost/source", {
+        headers: { Range: "bytes=0-3" }
+      }),
+      library,
+      relativePath: book!.relativePath,
+      encryptor: encryptor!
+    });
+    expect(response.status).toBe(206);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    expect(Buffer.from(await response.arrayBuffer())).toEqual(
+      source.subarray(0, 4)
     );
     keyring.dispose();
   } finally {

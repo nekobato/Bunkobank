@@ -102,7 +102,7 @@ const localizedMessages: Record<string, string> = {
   "Saving Bunkobank server port…": "ポートを保存しています。",
   "Bunkobank server port saved.": "ポートを保存しました。",
   "Web UI could not be opened.":
-    "Web UIを開けませんでした。既定のブラウザー設定を確認して、もう一度お試しください。",
+    "Bunkobankのウィンドウを開けませんでした。もう一度お試しください。",
   "Bunkobank data is unavailable.": "データベースを確認できません。",
   "Initial setup input is invalid.": "入力内容を確認してください。",
   "Username or password is invalid.":
