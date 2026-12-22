@@ -17,7 +17,7 @@
     "@bunkobank/ui": "workspace:*",
     "@element-plus/icons-vue": "^2.3.2",
     "@vueuse/core": "^14.3.0",
-    "better-auth": "^1.7.7",
+    "better-auth": "^1.7.16",
     "dayjs": "^1.11.21",
     "element-plus": "^2.14.4",
     "nuxt": "^4.6.4",

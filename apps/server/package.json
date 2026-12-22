@@ -40,7 +40,7 @@
     "@bunkobank/scanner": "workspace:*",
     "@hono/node-server": "^2.1.6",
     "@hono/zod-validator": "^0.7.5",
-    "better-auth": "^1.7.7",
+    "better-auth": "^1.7.16",
     "better-sqlite3": "^12.4.6",
     "hono": "^4.13.16",
     "p-queue": "^9.3.1",
